@@ -1,8 +1,11 @@
-use std::io::stdin;
+use std::io::{stdin, stdout, Write};
 use std::process::Command;
 
 fn main() -> std::io::Result<()> {
     loop {
+        print!("{}$", std::env::current_dir()?.display());
+        stdout().flush()?;
+        
         let mut line = String::new();
         if stdin().read_line(&mut line)? == 0 {
             break;
