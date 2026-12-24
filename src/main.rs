@@ -1,20 +1,22 @@
-use std::io::{stdin, stdout, Write};
+use rustyline::{DefaultEditor, error::ReadlineError};
 use std::process::Command;
 
-fn main() -> std::io::Result<()> {
+fn main() -> rustyline::Result<()> {
+    let mut editor  = DefaultEditor::new()?;
     loop {
-        print!("{}$", std::env::current_dir()?.display());
-        stdout().flush()?;
-        
-        let mut line = String::new();
-        if stdin().read_line(&mut line)? == 0 {
-            break;
-        }
+        let prompt = format!("{}$", std::env::current_dir()?.display());
+
+        let line = match editor.readline(&prompt) {
+            Ok(line) => line,
+            Err(ReadlineError::Eof) => break,
+            Err(ReadlineError::Interrupted) => continue,
+            Err(err) => return Err(err),
+        };
         let mut parts = line.split_whitespace();
         let Some(command) = parts.next() else{
             continue;
         };
-
+        editor.add_history_entry(line.as_str())?;
         match command {
             "exit" => break,
             "cd" => {
